@@ -61,7 +61,12 @@
   .bar .name{width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .bar .track{display:block;flex:1;height:10px;background:var(--line);border-radius:6px;overflow:hidden}
   .bar .fill{display:block;height:100%;background:var(--brand);border-radius:6px}
-  .bar .val{width:84px;text-align:right;font-variant-numeric:tabular-nums}
+  .bar .val{width:92px;text-align:right;font-variant-numeric:tabular-nums}
+  .bar .val small{display:block;color:var(--muted);font-size:11px}
+  .bar .fill.near{background:#d97706}
+  .bar .fill.over{background:#dc2626}
+  .budget-track{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:10px}
+  .budget-track span{display:block;height:100%;background:var(--brand)}
   .kpi{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums}
   .rec{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
   .rec:first-child{border-top:0}
@@ -80,7 +85,8 @@
   <section id="v-setup" class="hidden">
     <div class="card">
       <h2 style="margin-top:0">Configurare</h2>
-      <p class="muted">Introduci o singură dată adresa scriptului Apps Script și tokenul afișat de funcția <b>setup()</b>.</p>
+      <p><b>Cel mai simplu:</b> în Google Sheet-ul tău deschide meniul <b>🧾 Bonuri → Conectează telefonul</b> și scanează codul QR cu camera telefonului.</p>
+      <p class="muted">Sau completează manual datele afișate sub codul QR:</p>
       <label>URL Web App (se termină în /exec)</label>
       <input id="cfg-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
       <label>Token</label>
@@ -107,6 +113,7 @@
         <div class="muted">Luna aceasta</div>
         <div class="kpi" id="home-total">—</div>
         <div class="muted" id="home-count"></div>
+        <div id="home-budget"></div>
       </div>
     </div>
 
@@ -399,7 +406,13 @@ async function loadHome() {
   try {
     const d = await api('stats');
     $('home-total').textContent = fmt(d.total);
-    $('home-count').textContent = d.count + (d.count === 1 ? ' bon' : ' bonuri');
+    let txt = d.count + (d.count === 1 ? ' bon' : ' bonuri');
+    if (d.totalBudget) {
+      const pct = d.total / d.totalBudget * 100;
+      txt += ` · ${Math.round(pct)}% din bugetul de ${fmt(d.totalBudget)}`;
+      $('home-budget').innerHTML = `<div class="budget-track"><span style="width:${Math.min(100, pct)}%;background:${pct > 100 ? '#dc2626' : pct > 85 ? '#d97706' : ''}"></span></div>`;
+    } else $('home-budget').innerHTML = '';
+    $('home-count').textContent = txt;
   } catch (e) { $('home-total').textContent = '—'; }
 }
 
@@ -412,7 +425,8 @@ async function loadStats(month) {
     $('s-month').innerHTML = months.map(m => `<option value="${m}"${m === d.month ? ' selected' : ''}>${monthLabel(m)}</option>`).join('');
     $('s-total').textContent = fmt(d.total);
     $('s-count').textContent = d.count + (d.count === 1 ? ' bon' : ' bonuri');
-    $('s-cat').innerHTML = bars(d.byCategory);
+    $('s-count').textContent += d.totalBudget ? ` · buget ${fmt(d.totalBudget)}` : '';
+    $('s-cat').innerHTML = budgetBars(d.byCategory);
     $('s-store').innerHTML = bars(d.byStore.slice(0, 10));
     $('s-rec').innerHTML = d.receipts.length ? d.receipts.map(r => `
       <div class="rec">
@@ -430,6 +444,24 @@ function bars(list) {
     <div class="bar"><span class="name">${esc(x.name)}</span>
       <span class="track"><span class="fill" style="width:${Math.max(2, Math.abs(x.value) / max * 100)}%"></span></span>
       <span class="val">${fmt(x.value)}</span></div>`).join('');
+}
+
+/** Bare pe categorii: dacă există buget, bara arată cât din buget e consumat (roșu peste 100%). */
+function budgetBars(list) {
+  if (!list.length) return '<p class="muted">Nimic încă.</p>';
+  const max = Math.max(...list.map(x => Math.abs(x.value))) || 1;
+  return list.map(x => {
+    if (x.budget > 0) {
+      const pct = x.value / x.budget * 100;
+      const cls = pct > 100 ? 'over' : pct > 85 ? 'near' : '';
+      return `<div class="bar"><span class="name">${esc(x.name)}</span>
+        <span class="track"><span class="fill ${cls}" style="width:${Math.min(100, Math.max(2, pct))}%"></span></span>
+        <span class="val">${fmt(x.value)}<small>din ${Math.round(x.budget)}</small></span></div>`;
+    }
+    return `<div class="bar"><span class="name">${esc(x.name)}</span>
+      <span class="track"><span class="fill" style="width:${Math.max(2, Math.abs(x.value) / max * 100)}%"></span></span>
+      <span class="val">${fmt(x.value)}</span></div>`;
+  }).join('');
 }
 
 function monthLabel(m) {
@@ -454,7 +486,32 @@ function toast(msg, ms = 2500) {
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-if (lsGet(LS.url) && lsGet(LS.token)) show('scan'); else showSetup();
+/* Configurare automată din codul QR: …/#cfg=<base64url({u,t})> */
+async function boot() {
+  const m = location.hash.match(/cfg=([A-Za-z0-9_-]+)/);
+  if (m) {
+    history.replaceState(null, '', location.pathname); // scoatem tokenul din bara de adresă
+    try {
+      const b64 = m[1].replace(/-/g, '+').replace(/_/g, '/');
+      const cfg = JSON.parse(decodeURIComponent(escape(atob(b64))));
+      if (cfg.u && cfg.t) {
+        lsSet(LS.url, cfg.u); lsSet(LS.token, cfg.t);
+        const d = await api('ping');
+        CATS = d.categories; lsSet(LS.cats, JSON.stringify(CATS));
+        show('scan');
+        toast('Conectat ✓ Acum instalează aplicația pe ecran.', 4000);
+        return;
+      }
+    } catch (e) {
+      toast('Codul QR nu a funcționat: ' + e.message, 5000);
+    }
+  }
+  if (lsGet(LS.url) && lsGet(LS.token)) {
+    show('scan');
+    api('ping').then(d => { CATS = d.categories; lsSet(LS.cats, JSON.stringify(CATS)); }).catch(() => {});
+  } else showSetup();
+}
+boot();
 </script>
 </body>
 </html>
