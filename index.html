@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bonuri">
+<title>Bonuri</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --ink:#111827; --muted:#6b7280; --line:#e5e7eb;
+    --brand:#0f766e; --brand-ink:#fff; --warn:#b45309; --warn-bg:#fff7ed; --err:#b91c1c; --ok:#15803d;
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0b0f14; --card:#151b23; --ink:#e5e7eb; --muted:#9ca3af; --line:#263040; --warn-bg:#2a1d0c; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{padding:env(safe-area-inset-top) 0 calc(72px + env(safe-area-inset-bottom))}
+  header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 8px;display:flex;align-items:center;justify-content:space-between}
+  header h1{font-size:20px;margin:0}
+  main{padding:0 16px 16px;max-width:640px;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+  .muted{color:var(--muted);font-size:14px}
+  button,.btn{appearance:none;border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--line);color:var(--ink)}
+  .primary{background:var(--brand);color:var(--brand-ink)}
+  .big{width:100%;padding:22px;font-size:19px;display:flex;gap:10px;align-items:center;justify-content:center}
+  .ghost{background:transparent;color:var(--brand);padding:8px 10px}
+  .danger{background:transparent;color:var(--err);padding:6px 8px}
+  label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+  input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  .item{border-top:1px solid var(--line);padding:10px 0}
+  .item:first-child{border-top:0}
+  .item .top{display:flex;gap:8px;align-items:center}
+  .item .top input{flex:1}
+  .item .grid{display:grid;grid-template-columns:70px 1fr 1fr;gap:8px;margin-top:8px}
+  .item .grid input,.item .grid select{padding:8px;font-size:15px}
+  .item select{margin-top:8px}
+  .item .lbl{display:grid;grid-template-columns:70px 1fr 1fr;gap:8px;font-size:11px;color:var(--muted);margin:6px 0 -4px}
+  .alert{border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0}
+  .alert.warn{background:var(--warn-bg);color:var(--warn)}
+  .alert.err{background:#fee2e2;color:var(--err)}
+  .alert.ok{background:#dcfce7;color:var(--ok)}
+  .sum{display:flex;justify-content:space-between;font-weight:700;font-size:18px;margin-top:6px}
+  nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:10}
+  nav button{flex:1;background:transparent;border-radius:0;padding:12px 4px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav button.on{color:var(--brand)}
+  nav svg{width:24px;height:24px}
+  .hidden{display:none!important}
+  .preview{width:100%;max-height:220px;object-fit:contain;border-radius:10px;background:#000}
+  .spinner{width:42px;height:42px;border:4px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:spin 1s linear infinite;margin:20px auto}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .bar{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+  .bar .name{width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bar .track{display:block;flex:1;height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+  .bar .fill{display:block;height:100%;background:var(--brand);border-radius:6px}
+  .bar .val{width:84px;text-align:right;font-variant-numeric:tabular-nums}
+  .kpi{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums}
+  .rec{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+  .rec:first-child{border-top:0}
+  .rec a{color:var(--brand);text-decoration:none;font-size:13px}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:20}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Bonuri</h1>
+  <span class="muted" id="sub"></span>
+</header>
+
+<main>
+  <!-- ========== CONFIGURARE ========== -->
+  <section id="v-setup" class="hidden">
+    <div class="card">
+      <h2 style="margin-top:0">Configurare</h2>
+      <p class="muted">Introduci o singură dată adresa scriptului Apps Script și tokenul afișat de funcția <b>setup()</b>.</p>
+      <label>URL Web App (se termină în /exec)</label>
+      <input id="cfg-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+      <label>Token</label>
+      <input id="cfg-token" type="text" autocomplete="off" autocapitalize="off">
+      <div id="cfg-msg"></div>
+      <button class="primary big" style="margin-top:14px" onclick="saveConfig()">Conectează</button>
+    </div>
+  </section>
+
+  <!-- ========== SCANARE ========== -->
+  <section id="v-scan" class="hidden">
+    <div id="scan-start">
+      <div class="card" style="text-align:center">
+        <p class="muted" style="margin-top:0">Fă o poză bonului, drept și cu lumină bună.</p>
+        <button class="primary big" onclick="pick(true)">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>
+          Fotografiază bonul
+        </button>
+        <button class="ghost" style="margin-top:10px" onclick="pick(false)">sau alege o poză din galerie</button>
+        <input id="file-cam" type="file" accept="image/*" capture="environment" class="hidden" onchange="onFile(this)">
+        <input id="file-gal" type="file" accept="image/*" class="hidden" onchange="onFile(this)">
+      </div>
+      <div class="card">
+        <div class="muted">Luna aceasta</div>
+        <div class="kpi" id="home-total">—</div>
+        <div class="muted" id="home-count"></div>
+      </div>
+    </div>
+
+    <div id="scan-loading" class="hidden">
+      <div class="card" style="text-align:center">
+        <img id="prev-img" class="preview" alt="">
+        <div class="spinner"></div>
+        <div class="muted">Citesc bonul…</div>
+      </div>
+    </div>
+
+    <div id="scan-review" class="hidden">
+      <div class="card">
+        <div class="row">
+          <div><label>Magazin</label><input id="r-store"></div>
+          <div><label>Data</label><input id="r-date" type="date"></div>
+        </div>
+        <div class="row">
+          <div><label>CUI</label><input id="r-cui" inputmode="numeric"></div>
+          <div><label>Total pe bon (lei)</label><input id="r-total" type="number" step="0.01" inputmode="decimal" oninput="checkSum()"></div>
+        </div>
+        <label>Setează categoria pentru toate produsele</label>
+        <select id="r-allcat" onchange="setAllCat(this.value)"><option value="">— alege —</option></select>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <b>Produse</b>
+          <button class="ghost" onclick="addItem()">+ Adaugă</button>
+        </div>
+        <div id="items"></div>
+        <div id="sum-alert"></div>
+        <div class="sum"><span>Suma produselor</span><span id="items-sum">0,00 lei</span></div>
+      </div>
+
+      <div class="row">
+        <button onclick="resetScan()">Renunță</button>
+        <button class="primary" onclick="saveReceipt()" id="btn-save">Salvează</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== STATISTICI ========== -->
+  <section id="v-stats" class="hidden">
+    <div class="card">
+      <label style="margin-top:0">Luna</label>
+      <select id="s-month" onchange="loadStats(this.value)"></select>
+      <div class="kpi" id="s-total" style="margin-top:12px">—</div>
+      <div class="muted" id="s-count"></div>
+    </div>
+    <div class="card"><b>Pe categorii</b><div id="s-cat"></div></div>
+    <div class="card"><b>Pe magazine</b><div id="s-store"></div></div>
+    <div class="card"><b>Bonuri</b><div id="s-rec"></div></div>
+  </section>
+
+  <!-- ========== SETĂRI ========== -->
+  <section id="v-settings" class="hidden">
+    <div class="card">
+      <h2 style="margin-top:0">Setări</h2>
+      <p class="muted">Conectat la:</p>
+      <p style="word-break:break-all;font-size:13px" id="set-url"></p>
+      <button onclick="showSetup()">Schimbă conexiunea</button>
+    </div>
+    <div class="card">
+      <b>Instalare pe telefon</b>
+      <p class="muted">Android (Chrome): meniul ⋮ → „Adaugă pe ecranul de pornire” / „Instalează aplicația”.<br>
+      iPhone (Safari): butonul Partajare → „Adaugă pe ecranul principal”.</p>
+    </div>
+  </section>
+</main>
+
+<nav id="nav" class="hidden">
+  <button data-v="scan" class="on" onclick="show('scan')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>Scanează</button>
+  <button data-v="stats" onclick="show('stats')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Statistici</button>
+  <button data-v="settings" onclick="show('settings')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Setări</button>
+</nav>
+
+<script>
+/* ===================== STARE ===================== */
+const LS = { url: 'bonuri.url', token: 'bonuri.token', cats: 'bonuri.cats' };
+let CATS = JSON.parse(lsGet(LS.cats) || '[]');
+let current = null;   // { fileId, receipt }
+
+function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+
+const $ = id => document.getElementById(id);
+const fmt = n => (Number(n)||0).toLocaleString('ro-RO',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' lei';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ===================== API ===================== */
+async function api(action, payload = {}) {
+  const url = lsGet(LS.url), token = lsGet(LS.token);
+  if (!url) throw new Error('Aplicația nu e configurată.');
+  // Fără header Content-Type -> text/plain, deci fără preflight CORS spre Apps Script
+  const res = await fetch(url, { method: 'POST', body: JSON.stringify({ action, token, ...payload }) });
+  if (!res.ok) throw new Error('Eroare rețea ' + res.status);
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.error || 'Eroare necunoscută');
+  return data;
+}
+
+/* ===================== NAVIGARE ===================== */
+function show(v) {
+  ['setup','scan','stats','settings'].forEach(x => $('v-'+x).classList.toggle('hidden', x !== v));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('nav').classList.toggle('hidden', v === 'setup');
+  $('title').textContent = { setup:'Bonuri', scan:'Bonuri', stats:'Statistici', settings:'Setări' }[v];
+  if (v === 'stats') loadStats();
+  if (v === 'scan') loadHome();
+  if (v === 'settings') $('set-url').textContent = lsGet(LS.url) || '';
+}
+
+function showSetup() {
+  $('cfg-url').value = lsGet(LS.url) || '';
+  $('cfg-token').value = lsGet(LS.token) || '';
+  show('setup');
+}
+
+async function saveConfig() {
+  const url = $('cfg-url').value.trim(), token = $('cfg-token').value.trim();
+  $('cfg-msg').innerHTML = '';
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) {
+    $('cfg-msg').innerHTML = '<div class="alert err">URL-ul trebuie să fie de forma https://script.google.com/macros/s/…/exec</div>';
+    return;
+  }
+  lsSet(LS.url, url); lsSet(LS.token, token);
+  try {
+    const d = await api('ping');
+    CATS = d.categories; lsSet(LS.cats, JSON.stringify(CATS));
+    show('scan');
+    toast('Conectat ✓');
+  } catch (e) {
+    $('cfg-msg').innerHTML = '<div class="alert err">' + esc(e.message) + '</div>';
+  }
+}
+
+/* ===================== SCANARE ===================== */
+function pick(camera) { $(camera ? 'file-cam' : 'file-gal').click(); }
+
+async function onFile(input) {
+  const file = input.files && input.files[0];
+  input.value = '';
+  if (!file) return;
+  $('scan-start').classList.add('hidden');
+  $('scan-loading').classList.remove('hidden');
+  try {
+    const { base64, dataUrl } = await compress(file, 1800, 0.82);
+    $('prev-img').src = dataUrl;
+    const d = await api('extract', { image: base64, mime: 'image/jpeg' });
+    if (d.categories) { CATS = d.categories; lsSet(LS.cats, JSON.stringify(CATS)); }
+    current = { fileId: d.fileId, receipt: d.receipt };
+    renderReview();
+  } catch (e) {
+    toast(e.message, 5000);
+    resetScan();
+  }
+}
+
+/** Micșorează poza (bonurile nu au nevoie de 12 MP) și o întoarce ca JPEG base64. */
+function compress(file, maxSide, quality) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      let { width: w, height: h } = img;
+      const k = Math.min(1, maxSide / Math.max(w, h));
+      w = Math.round(w * k); h = Math.round(h * k);
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      const dataUrl = c.toDataURL('image/jpeg', quality);
+      URL.revokeObjectURL(img.src);
+      resolve({ dataUrl, base64: dataUrl.split(',')[1] });
+    };
+    img.onerror = () => reject(new Error('Nu pot citi imaginea.'));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+function catOptions(sel) {
+  return CATS.map(c => `<option${c === sel ? ' selected' : ''}>${esc(c)}</option>`).join('');
+}
+
+function renderReview() {
+  const r = current.receipt;
+  $('r-store').value = r.store || '';
+  $('r-date').value = /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : new Date().toISOString().slice(0,10);
+  $('r-cui').value = r.cui || '';
+  $('r-total').value = r.total != null ? Number(r.total).toFixed(2) : '';
+  $('r-allcat').innerHTML = '<option value="">— alege —</option>' + catOptions('');
+  $('items').innerHTML = '';
+  (r.items || []).forEach(addItem);
+  if (!(r.items || []).length) addItem();
+  $('scan-loading').classList.add('hidden');
+  $('scan-review').classList.remove('hidden');
+  checkSum();
+  window.scrollTo(0, 0);
+}
+
+function addItem(it) {
+  it = it && it.name !== undefined ? it : { name:'', quantity:1, unitPrice:0, totalPrice:0, category:'Altele' };
+  const div = document.createElement('div');
+  div.className = 'item';
+  div.innerHTML = `
+    <div class="top">
+      <input class="i-name" placeholder="Produs" value="${esc(it.name)}">
+      <button class="danger" title="Șterge" onclick="this.closest('.item').remove();checkSum()">✕</button>
+    </div>
+    <div class="lbl"><span>Cant.</span><span>Preț unitar</span><span>Total linie</span></div>
+    <div class="grid">
+      <input class="i-qty" type="number" step="0.001" inputmode="decimal" placeholder="Cant." value="${Number(it.quantity)||1}" oninput="recalc(this)">
+      <input class="i-unit" type="number" step="0.01" inputmode="decimal" placeholder="Preț unitar" value="${it.unitPrice ? Number(it.unitPrice).toFixed(2) : ''}" oninput="recalc(this)">
+      <input class="i-total" type="number" step="0.01" inputmode="decimal" placeholder="Total" value="${Number(it.totalPrice||0).toFixed(2)}" oninput="checkSum()">
+    </div>
+    <select class="i-cat">${catOptions(it.category)}</select>`;
+  $('items').appendChild(div);
+  checkSum();
+}
+
+function recalc(el) {
+  const row = el.closest('.item');
+  const q = parseFloat(row.querySelector('.i-qty').value) || 0;
+  const u = parseFloat(row.querySelector('.i-unit').value) || 0;
+  if (q && u) row.querySelector('.i-total').value = (q * u).toFixed(2);
+  checkSum();
+}
+
+function setAllCat(c) {
+  if (!c) return;
+  document.querySelectorAll('.i-cat').forEach(s => s.value = c);
+}
+
+function collectItems() {
+  return [...document.querySelectorAll('.item')].map(row => ({
+    name: row.querySelector('.i-name').value.trim(),
+    quantity: parseFloat(row.querySelector('.i-qty').value) || 1,
+    unitPrice: parseFloat(row.querySelector('.i-unit').value) || 0,
+    totalPrice: parseFloat(row.querySelector('.i-total').value) || 0,
+    category: row.querySelector('.i-cat').value
+  })).filter(i => i.name || i.totalPrice);
+}
+
+function checkSum() {
+  const sum = collectItems().reduce((a, i) => a + i.totalPrice, 0);
+  const total = parseFloat($('r-total').value);
+  $('items-sum').textContent = fmt(sum);
+  const diff = Math.round((sum - (total || 0)) * 100) / 100;
+  $('sum-alert').innerHTML = !isNaN(total) && Math.abs(diff) >= 0.01
+    ? `<div class="alert warn">Suma produselor diferă de totalul bonului cu ${fmt(diff)}. Verifică prețurile sau reducerile.</div>`
+    : (!isNaN(total) ? '<div class="alert ok">Suma se potrivește cu totalul ✓</div>' : '');
+}
+
+async function saveReceipt() {
+  const items = collectItems();
+  if (!items.length) return toast('Adaugă cel puțin un produs.');
+  const btn = $('btn-save');
+  btn.disabled = true; btn.textContent = 'Se salvează…';
+  try {
+    await api('save', {
+      fileId: current.fileId,
+      receipt: {
+        store: $('r-store').value.trim(),
+        date: $('r-date').value,
+        cui: $('r-cui').value.trim(),
+        total: parseFloat($('r-total').value) || items.reduce((a, i) => a + i.totalPrice, 0),
+        items
+      }
+    });
+    toast('Bon salvat ✓');
+    resetScan();
+  } catch (e) {
+    toast(e.message, 5000);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Salvează';
+  }
+}
+
+function resetScan() {
+  current = null;
+  $('scan-review').classList.add('hidden');
+  $('scan-loading').classList.add('hidden');
+  $('scan-start').classList.remove('hidden');
+  loadHome();
+}
+
+async function loadHome() {
+  try {
+    const d = await api('stats');
+    $('home-total').textContent = fmt(d.total);
+    $('home-count').textContent = d.count + (d.count === 1 ? ' bon' : ' bonuri');
+  } catch (e) { $('home-total').textContent = '—'; }
+}
+
+/* ===================== STATISTICI ===================== */
+async function loadStats(month) {
+  try {
+    const d = await api('stats', month ? { month } : {});
+    const months = d.months.length ? d.months : [d.month];
+    if (!months.includes(d.month)) months.unshift(d.month);
+    $('s-month').innerHTML = months.map(m => `<option value="${m}"${m === d.month ? ' selected' : ''}>${monthLabel(m)}</option>`).join('');
+    $('s-total').textContent = fmt(d.total);
+    $('s-count').textContent = d.count + (d.count === 1 ? ' bon' : ' bonuri');
+    $('s-cat').innerHTML = bars(d.byCategory);
+    $('s-store').innerHTML = bars(d.byStore.slice(0, 10));
+    $('s-rec').innerHTML = d.receipts.length ? d.receipts.map(r => `
+      <div class="rec">
+        <div><div>${esc(r.store || '—')}</div><div class="muted">${esc(r.date)}${r.photo ? ` · <a href="${esc(r.photo)}" target="_blank" rel="noopener">poză</a>` : ''}</div></div>
+        <div style="display:flex;align-items:center;gap:6px"><b>${fmt(r.total)}</b>
+          <button class="danger" onclick="delReceipt('${esc(r.id)}')">✕</button></div>
+      </div>`).join('') : '<p class="muted">Niciun bon în luna aceasta.</p>';
+  } catch (e) { toast(e.message, 5000); }
+}
+
+function bars(list) {
+  if (!list.length) return '<p class="muted">Nimic încă.</p>';
+  const max = Math.max(...list.map(x => Math.abs(x.value))) || 1;
+  return list.map(x => `
+    <div class="bar"><span class="name">${esc(x.name)}</span>
+      <span class="track"><span class="fill" style="width:${Math.max(2, Math.abs(x.value) / max * 100)}%"></span></span>
+      <span class="val">${fmt(x.value)}</span></div>`).join('');
+}
+
+function monthLabel(m) {
+  const [y, mo] = m.split('-').map(Number);
+  const s = new Date(y, mo - 1, 1).toLocaleDateString('ro-RO', { month: 'long', year: 'numeric' });
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+async function delReceipt(id) {
+  if (!confirm('Ștergi bonul din tabel? (poza rămâne în Drive)')) return;
+  try { await api('delete', { id }); toast('Bon șters'); loadStats($('s-month').value); }
+  catch (e) { toast(e.message, 5000); }
+}
+
+/* ===================== DIVERSE ===================== */
+function toast(msg, ms = 2500) {
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), ms);
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+if (lsGet(LS.url) && lsGet(LS.token)) show('scan'); else showSetup();
+</script>
+</body>
+</html>
