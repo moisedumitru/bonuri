@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bonuri – Politica de confidențialitate</title>
+<style>
+  body{font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1f2937;max-width:720px;margin:0 auto;padding:24px 18px 60px}
+  h1{font-size:26px;margin-bottom:4px}h2{font-size:19px;margin-top:28px}
+  .muted{color:#6b7280;font-size:14px}a{color:#0f766e}
+  li{margin:4px 0}
+</style>
+</head>
+<body>
+<h1>Politica de confidențialitate – aplicația Bonuri</h1>
+<p class="muted">Ultima actualizare: 9 decembrie 2026</p>
+
+<p>Bonuri este o aplicație web pentru evidența cheltuielilor: utilizatorul fotografiază bonurile fiscale, iar aplicația extrage datele și le salvează în contul Google al utilizatorului.</p>
+
+<h2>1. Unde sunt stocate datele</h2>
+<p>Toate datele (tabelul cu cheltuieli și pozele bonurilor) sunt salvate <b>exclusiv în Google Drive-ul utilizatorului</b>, într-un folder numit „Bonuri” creat de aplicație. Dezvoltatorul aplicației <b>nu are acces</b> la aceste date și nu le stochează pe niciun server propriu.</p>
+
+<h2>2. Ce acces cere aplicația în contul Google</h2>
+<p>Aplicația folosește permisiunea Google <code>drive.file</code>, care îi permite să vadă și să modifice <b>doar fișierele create de ea</b> (folderul „Bonuri”, tabelul și pozele). Aplicația nu poate vedea, citi sau modifica alte fișiere din Google Drive-ul utilizatorului.</p>
+
+<h2>3. Citirea bonurilor cu inteligență artificială</h2>
+<p>Pentru extragerea datelor, poza bonului este trimisă direct de pe telefonul utilizatorului către serviciul Google Gemini, folosind cheia API proprie a utilizatorului. Prelucrarea se face conform <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">termenilor Google Gemini API</a>. Pe nivelul gratuit al acestui serviciu, Google poate folosi datele trimise pentru îmbunătățirea produselor sale; utilizatorul poate evita acest lucru activând facturarea pe propria cheie.</p>
+
+<h2>4. Ce date se păstrează pe telefon</h2>
+<p>Pe dispozitiv se păstrează doar: sesiunea de conectare Google (temporară), cheia Gemini a utilizatorului și identificatorii folderului și tabelului din Drive. Cheia Gemini este salvată și în proprietățile private ale tabelului din Drive-ul utilizatorului, pentru reconectarea pe un dispozitiv nou.</p>
+
+<h2>5. Ce NU face aplicația</h2>
+<ul>
+  <li>nu colectează și nu trimite date către dezvoltator sau către terți (în afară de Google, conform punctelor de mai sus);</li>
+  <li>nu folosește reclame, cookie-uri de urmărire sau instrumente de analiză;</li>
+  <li>nu vinde și nu partajează date personale.</li>
+</ul>
+
+<h2>6. Ștergerea datelor</h2>
+<p>Utilizatorul își poate șterge oricând datele ștergând folderul „Bonuri” din Google Drive. Accesul aplicației la contul Google poate fi revocat oricând din <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">Contul Google → Securitate → Aplicații terță parte</a>. Din aplicație, butonul „Deconectează acest telefon” șterge datele locale de pe dispozitiv.</p>
+
+<h2>7. Contact</h2>
+<p>Pentru întrebări despre această politică: Dumitru Moise – <a href="mailto:EMAIL@EXEMPLU.RO">EMAIL@EXEMPLU.RO</a></p>
+
+<p class="muted"><a href="./">← Înapoi la aplicație</a></p>
+</body>
+</html>

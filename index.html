@@ -28,9 +28,11 @@
   main{padding:0 16px 16px;max-width:640px;margin:0 auto}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
   .muted{color:var(--muted);font-size:14px}
-  button,.btn{appearance:none;border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--line);color:var(--ink)}
+  button,.btn{appearance:none;border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--line);color:var(--ink);text-decoration:none;display:inline-block;text-align:center}
+  button:disabled{opacity:.6}
   .primary{background:var(--brand);color:var(--brand-ink)}
-  .big{width:100%;padding:22px;font-size:19px;display:flex;gap:10px;align-items:center;justify-content:center}
+  .big{width:100%;padding:20px;font-size:18px;display:flex;gap:10px;align-items:center;justify-content:center}
+  .wide{width:100%;margin-top:10px}
   .ghost{background:transparent;color:var(--brand);padding:8px 10px}
   .danger{background:transparent;color:var(--err);padding:6px 8px}
   label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
@@ -40,10 +42,10 @@
   .item:first-child{border-top:0}
   .item .top{display:flex;gap:8px;align-items:center}
   .item .top input{flex:1}
-  .item .grid{display:grid;grid-template-columns:70px 1fr 1fr;gap:8px;margin-top:8px}
-  .item .grid input,.item .grid select{padding:8px;font-size:15px}
-  .item select{margin-top:8px}
   .item .lbl{display:grid;grid-template-columns:70px 1fr 1fr;gap:8px;font-size:11px;color:var(--muted);margin:6px 0 -4px}
+  .item .grid{display:grid;grid-template-columns:70px 1fr 1fr;gap:8px;margin-top:8px}
+  .item .grid input{padding:8px;font-size:15px}
+  .item select{margin-top:8px}
   .alert{border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0}
   .alert.warn{background:var(--warn-bg);color:var(--warn)}
   .alert.err{background:#fee2e2;color:var(--err)}
@@ -58,41 +60,83 @@
   .spinner{width:42px;height:42px;border:4px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:spin 1s linear infinite;margin:20px auto}
   @keyframes spin{to{transform:rotate(360deg)}}
   .bar{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}
-  .bar .name{width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bar .name{width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .bar .track{display:block;flex:1;height:10px;background:var(--line);border-radius:6px;overflow:hidden}
   .bar .fill{display:block;height:100%;background:var(--brand);border-radius:6px}
+  .bar .fill.near{background:#d97706}.bar .fill.over{background:#dc2626}
   .bar .val{width:92px;text-align:right;font-variant-numeric:tabular-nums}
   .bar .val small{display:block;color:var(--muted);font-size:11px}
-  .bar .fill.near{background:#d97706}
-  .bar .fill.over{background:#dc2626}
   .budget-track{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:10px}
   .budget-track span{display:block;height:100%;background:var(--brand)}
   .kpi{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums}
   .rec{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
   .rec:first-child{border-top:0}
   .rec a{color:var(--brand);text-decoration:none;font-size:13px}
-  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:20}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;max-width:90vw}
+  .step{display:flex;gap:12px;align-items:flex-start}
+  .step .n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+  .step.done .n{background:var(--ok)}
+  .step.off{opacity:.45;pointer-events:none}
+  .step h3{margin:2px 0 4px;font-size:17px}
+  .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:#1f1f1f;border:1px solid #dadce0;margin-top:10px}
+  .gbtn svg{width:20px;height:20px}
+  .hero{text-align:center;padding:8px 0 4px}
+  .hero img{width:72px;height:72px;border-radius:18px}
+  .hero h2{margin:10px 0 4px}
+  .list{margin:6px 0 0;padding-left:20px;font-size:14px;color:var(--muted)}
+  .list li{margin:3px 0}
+  .linkrow{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
+  .linkrow:first-of-type{border-top:0}
+  .linkrow span:last-child{color:var(--muted)}
 </style>
 </head>
 <body>
 <header>
   <h1 id="title">Bonuri</h1>
-  <span class="muted" id="sub"></span>
 </header>
 
 <main>
-  <!-- ========== CONFIGURARE ========== -->
+  <!-- ========== PRIMA CONFIGURARE ========== -->
   <section id="v-setup" class="hidden">
+    <div class="hero">
+      <img src="icon-192.png" alt="">
+      <h2>Cheltuieli din poze</h2>
+      <p class="muted">Fotografiezi bonul, AI-ul îl citește, cheltuielile ajung într-un tabel în Google Drive-ul tău.</p>
+      <p class="muted" style="font-size:12px"><a href="privacy.html" style="color:inherit">Politica de confidențialitate</a></p>
+    </div>
+
     <div class="card">
-      <h2 style="margin-top:0">Configurare</h2>
-      <p><b>Cel mai simplu:</b> în Google Sheet-ul tău deschide meniul <b>🧾 Bonuri → Conectează telefonul</b> și scanează codul QR cu camera telefonului.</p>
-      <p class="muted">Sau completează manual datele afișate sub codul QR:</p>
-      <label>URL Web App (se termină în /exec)</label>
-      <input id="cfg-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
-      <label>Token</label>
-      <input id="cfg-token" type="text" autocomplete="off" autocapitalize="off">
-      <div id="cfg-msg"></div>
-      <button class="primary big" style="margin-top:14px" onclick="saveConfig()">Conectează</button>
+      <div class="step" id="st1">
+        <div class="n">1</div>
+        <div style="flex:1">
+          <h3>Conectează-te cu Google</h3>
+          <div class="muted">Aplicația creează un tabel și un folder în Drive-ul tău și are acces doar la ele.</div>
+          <button class="gbtn" id="btn-google" onclick="onGoogleClick()">
+            <svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.2 5.6c4.2-3.9 7.1-9.6 7.1-17.1z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.8-5.8l-7.2-5.6c-2 1.4-4.6 2.2-8.6 2.2-6.3 0-11.6-4.1-13.5-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>
+            Conectează-te cu Google
+          </button>
+          <div id="m1"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="step off" id="st2">
+        <div class="n">2</div>
+        <div style="flex:1">
+          <h3>Cheia AI (Gemini)</h3>
+          <div class="muted">E gratuită pentru uz personal și se obține în 30 de secunde:</div>
+          <ol class="list">
+            <li>Apasă butonul de mai jos (se deschide pagina Google).</li>
+            <li>Apasă <b>„Create API key”</b> și copiază cheia.</li>
+            <li>Revino aici și lipește-o.</li>
+          </ol>
+          <a class="btn wide" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Obține cheia Gemini ↗</a>
+          <input id="key" type="text" placeholder="Lipește cheia aici (începe cu AIza…)" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:10px">
+          <button class="primary wide" id="btn-key" onclick="onKeySave()">Continuă</button>
+          <div id="m2"></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -109,11 +153,12 @@
         <input id="file-cam" type="file" accept="image/*" capture="environment" class="hidden" onchange="onFile(this)">
         <input id="file-gal" type="file" accept="image/*" class="hidden" onchange="onFile(this)">
       </div>
-      <div class="card">
+      <div class="card" id="home-card">
         <div class="muted">Luna aceasta</div>
         <div class="kpi" id="home-total">—</div>
         <div class="muted" id="home-count"></div>
         <div id="home-budget"></div>
+        <button class="ghost hidden" id="home-reconnect" onclick="withAuth(loadHome)">Reîncarcă datele</button>
       </div>
     </div>
 
@@ -121,7 +166,7 @@
       <div class="card" style="text-align:center">
         <img id="prev-img" class="preview" alt="">
         <div class="spinner"></div>
-        <div class="muted">Citesc bonul…</div>
+        <div class="muted" id="loading-msg">Citesc bonul…</div>
       </div>
     </div>
 
@@ -136,9 +181,8 @@
           <div><label>Total pe bon (lei)</label><input id="r-total" type="number" step="0.01" inputmode="decimal" oninput="checkSum()"></div>
         </div>
         <label>Setează categoria pentru toate produsele</label>
-        <select id="r-allcat" onchange="setAllCat(this.value)"><option value="">— alege —</option></select>
+        <select id="r-allcat" onchange="setAllCat(this.value)"></select>
       </div>
-
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center">
           <b>Produse</b>
@@ -148,7 +192,6 @@
         <div id="sum-alert"></div>
         <div class="sum"><span>Suma produselor</span><span id="items-sum">0,00 lei</span></div>
       </div>
-
       <div class="row">
         <button onclick="resetScan()">Renunță</button>
         <button class="primary" onclick="saveReceipt()" id="btn-save">Salvează</button>
@@ -160,27 +203,45 @@
   <section id="v-stats" class="hidden">
     <div class="card">
       <label style="margin-top:0">Luna</label>
-      <select id="s-month" onchange="loadStats(this.value)"></select>
+      <select id="s-month" onchange="withAuth(() => loadStats(this.value))"></select>
       <div class="kpi" id="s-total" style="margin-top:12px">—</div>
       <div class="muted" id="s-count"></div>
     </div>
     <div class="card"><b>Pe categorii</b><div id="s-cat"></div></div>
     <div class="card"><b>Pe magazine</b><div id="s-store"></div></div>
-    <div class="card"><b>Bonuri</b><div id="s-rec"></div></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b>Bonuri</b>
+        <button class="ghost" onclick="withAuth(exportMonth)">Export pentru contabil</button>
+      </div>
+      <div id="s-rec"></div>
+    </div>
   </section>
 
   <!-- ========== SETĂRI ========== -->
   <section id="v-settings" class="hidden">
     <div class="card">
-      <h2 style="margin-top:0">Setări</h2>
-      <p class="muted">Conectat la:</p>
-      <p style="word-break:break-all;font-size:13px" id="set-url"></p>
-      <button onclick="showSetup()">Schimbă conexiunea</button>
+      <b>Tabelul tău</b>
+      <a class="linkrow" id="lnk-sheet" target="_blank" rel="noopener"><span>Deschide tabelul cu cheltuieli</span><span>↗</span></a>
+      <a class="linkrow" id="lnk-settings" target="_blank" rel="noopener"><span>Categorii și bugete lunare</span><span>↗</span></a>
+      <a class="linkrow" id="lnk-report" target="_blank" rel="noopener"><span>Raport cu grafice</span><span>↗</span></a>
+      <a class="linkrow" id="lnk-folder" target="_blank" rel="noopener"><span>Pozele bonurilor (Drive)</span><span>↗</span></a>
+      <p class="muted">Modificările de categorii și bugete apar în aplicație la următoarea deschidere a tabului Statistici.</p>
     </div>
     <div class="card">
-      <b>Instalare pe telefon</b>
-      <p class="muted">Android (Chrome): meniul ⋮ → „Adaugă pe ecranul de pornire” / „Instalează aplicația”.<br>
-      iPhone (Safari): butonul Partajare → „Adaugă pe ecranul principal”.</p>
+      <b>Cheia Gemini</b>
+      <p class="muted" id="key-status"></p>
+      <input id="key2" type="text" placeholder="Lipește o cheie nouă" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="wide" onclick="withAuth(changeKey)">Schimbă cheia</button>
+    </div>
+    <div class="card">
+      <b>Instalare pe ecranul telefonului</b>
+      <p class="muted">Android (Chrome): ⋮ → „Instalează aplicația”.<br>Samsung Internet: iconița ⬇ din bara de adresă.<br>iPhone (Safari): Partajare → „Adaugă pe ecranul principal”.</p>
+    </div>
+    <div class="card">
+      <button class="wide" onclick="logout()">Deconectează acest telefon</button>
+      <p class="muted">Datele rămân în Drive-ul tău. Te poți reconecta oricând cu același cont Google.</p>
+      <p class="muted"><a href="privacy.html" style="color:inherit">Politica de confidențialitate</a></p>
     </div>
   </section>
 </main>
@@ -191,327 +252,11 @@
   <button data-v="stats" onclick="show('stats')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Statistici</button>
   <button data-v="settings" onclick="show('settings')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Setări</button>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Setări</button>
 </nav>
 
-<script>
-/* ===================== STARE ===================== */
-const LS = { url: 'bonuri.url', token: 'bonuri.token', cats: 'bonuri.cats' };
-let CATS = JSON.parse(lsGet(LS.cats) || '[]');
-let current = null;   // { fileId, receipt }
-
-function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
-function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
-
-const $ = id => document.getElementById(id);
-const fmt = n => (Number(n)||0).toLocaleString('ro-RO',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' lei';
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-/* ===================== API ===================== */
-async function api(action, payload = {}) {
-  const url = lsGet(LS.url), token = lsGet(LS.token);
-  if (!url) throw new Error('Aplicația nu e configurată.');
-  // Fără header Content-Type -> text/plain, deci fără preflight CORS spre Apps Script
-  const res = await fetch(url, { method: 'POST', body: JSON.stringify({ action, token, ...payload }) });
-  if (!res.ok) throw new Error('Eroare rețea ' + res.status);
-  const data = await res.json();
-  if (!data.ok) throw new Error(data.error || 'Eroare necunoscută');
-  return data;
-}
-
-/* ===================== NAVIGARE ===================== */
-function show(v) {
-  ['setup','scan','stats','settings'].forEach(x => $('v-'+x).classList.toggle('hidden', x !== v));
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  $('nav').classList.toggle('hidden', v === 'setup');
-  $('title').textContent = { setup:'Bonuri', scan:'Bonuri', stats:'Statistici', settings:'Setări' }[v];
-  if (v === 'stats') loadStats();
-  if (v === 'scan') loadHome();
-  if (v === 'settings') $('set-url').textContent = lsGet(LS.url) || '';
-}
-
-function showSetup() {
-  $('cfg-url').value = lsGet(LS.url) || '';
-  $('cfg-token').value = lsGet(LS.token) || '';
-  show('setup');
-}
-
-async function saveConfig() {
-  const url = $('cfg-url').value.trim(), token = $('cfg-token').value.trim();
-  $('cfg-msg').innerHTML = '';
-  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) {
-    $('cfg-msg').innerHTML = '<div class="alert err">URL-ul trebuie să fie de forma https://script.google.com/macros/s/…/exec</div>';
-    return;
-  }
-  lsSet(LS.url, url); lsSet(LS.token, token);
-  try {
-    const d = await api('ping');
-    CATS = d.categories; lsSet(LS.cats, JSON.stringify(CATS));
-    show('scan');
-    toast('Conectat ✓');
-  } catch (e) {
-    $('cfg-msg').innerHTML = '<div class="alert err">' + esc(e.message) + '</div>';
-  }
-}
-
-/* ===================== SCANARE ===================== */
-function pick(camera) { $(camera ? 'file-cam' : 'file-gal').click(); }
-
-async function onFile(input) {
-  const file = input.files && input.files[0];
-  input.value = '';
-  if (!file) return;
-  $('scan-start').classList.add('hidden');
-  $('scan-loading').classList.remove('hidden');
-  try {
-    const { base64, dataUrl } = await compress(file, 1800, 0.82);
-    $('prev-img').src = dataUrl;
-    const d = await api('extract', { image: base64, mime: 'image/jpeg' });
-    if (d.categories) { CATS = d.categories; lsSet(LS.cats, JSON.stringify(CATS)); }
-    current = { fileId: d.fileId, receipt: d.receipt };
-    renderReview();
-  } catch (e) {
-    toast(e.message, 5000);
-    resetScan();
-  }
-}
-
-/** Micșorează poza (bonurile nu au nevoie de 12 MP) și o întoarce ca JPEG base64. */
-function compress(file, maxSide, quality) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      let { width: w, height: h } = img;
-      const k = Math.min(1, maxSide / Math.max(w, h));
-      w = Math.round(w * k); h = Math.round(h * k);
-      const c = document.createElement('canvas');
-      c.width = w; c.height = h;
-      c.getContext('2d').drawImage(img, 0, 0, w, h);
-      const dataUrl = c.toDataURL('image/jpeg', quality);
-      URL.revokeObjectURL(img.src);
-      resolve({ dataUrl, base64: dataUrl.split(',')[1] });
-    };
-    img.onerror = () => reject(new Error('Nu pot citi imaginea.'));
-    img.src = URL.createObjectURL(file);
-  });
-}
-
-function catOptions(sel) {
-  return CATS.map(c => `<option${c === sel ? ' selected' : ''}>${esc(c)}</option>`).join('');
-}
-
-function renderReview() {
-  const r = current.receipt;
-  $('r-store').value = r.store || '';
-  $('r-date').value = /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : new Date().toISOString().slice(0,10);
-  $('r-cui').value = r.cui || '';
-  $('r-total').value = r.total != null ? Number(r.total).toFixed(2) : '';
-  $('r-allcat').innerHTML = '<option value="">— alege —</option>' + catOptions('');
-  $('items').innerHTML = '';
-  (r.items || []).forEach(addItem);
-  if (!(r.items || []).length) addItem();
-  $('scan-loading').classList.add('hidden');
-  $('scan-review').classList.remove('hidden');
-  checkSum();
-  window.scrollTo(0, 0);
-}
-
-function addItem(it) {
-  it = it && it.name !== undefined ? it : { name:'', quantity:1, unitPrice:0, totalPrice:0, category:'Altele' };
-  const div = document.createElement('div');
-  div.className = 'item';
-  div.innerHTML = `
-    <div class="top">
-      <input class="i-name" placeholder="Produs" value="${esc(it.name)}">
-      <button class="danger" title="Șterge" onclick="this.closest('.item').remove();checkSum()">✕</button>
-    </div>
-    <div class="lbl"><span>Cant.</span><span>Preț unitar</span><span>Total linie</span></div>
-    <div class="grid">
-      <input class="i-qty" type="number" step="0.001" inputmode="decimal" placeholder="Cant." value="${Number(it.quantity)||1}" oninput="recalc(this)">
-      <input class="i-unit" type="number" step="0.01" inputmode="decimal" placeholder="Preț unitar" value="${it.unitPrice ? Number(it.unitPrice).toFixed(2) : ''}" oninput="recalc(this)">
-      <input class="i-total" type="number" step="0.01" inputmode="decimal" placeholder="Total" value="${Number(it.totalPrice||0).toFixed(2)}" oninput="checkSum()">
-    </div>
-    <select class="i-cat">${catOptions(it.category)}</select>`;
-  $('items').appendChild(div);
-  checkSum();
-}
-
-function recalc(el) {
-  const row = el.closest('.item');
-  const q = parseFloat(row.querySelector('.i-qty').value) || 0;
-  const u = parseFloat(row.querySelector('.i-unit').value) || 0;
-  if (q && u) row.querySelector('.i-total').value = (q * u).toFixed(2);
-  checkSum();
-}
-
-function setAllCat(c) {
-  if (!c) return;
-  document.querySelectorAll('.i-cat').forEach(s => s.value = c);
-}
-
-function collectItems() {
-  return [...document.querySelectorAll('.item')].map(row => ({
-    name: row.querySelector('.i-name').value.trim(),
-    quantity: parseFloat(row.querySelector('.i-qty').value) || 1,
-    unitPrice: parseFloat(row.querySelector('.i-unit').value) || 0,
-    totalPrice: parseFloat(row.querySelector('.i-total').value) || 0,
-    category: row.querySelector('.i-cat').value
-  })).filter(i => i.name || i.totalPrice);
-}
-
-function checkSum() {
-  const sum = collectItems().reduce((a, i) => a + i.totalPrice, 0);
-  const total = parseFloat($('r-total').value);
-  $('items-sum').textContent = fmt(sum);
-  const diff = Math.round((sum - (total || 0)) * 100) / 100;
-  $('sum-alert').innerHTML = !isNaN(total) && Math.abs(diff) >= 0.01
-    ? `<div class="alert warn">Suma produselor diferă de totalul bonului cu ${fmt(diff)}. Verifică prețurile sau reducerile.</div>`
-    : (!isNaN(total) ? '<div class="alert ok">Suma se potrivește cu totalul ✓</div>' : '');
-}
-
-async function saveReceipt() {
-  const items = collectItems();
-  if (!items.length) return toast('Adaugă cel puțin un produs.');
-  const btn = $('btn-save');
-  btn.disabled = true; btn.textContent = 'Se salvează…';
-  try {
-    await api('save', {
-      fileId: current.fileId,
-      receipt: {
-        store: $('r-store').value.trim(),
-        date: $('r-date').value,
-        cui: $('r-cui').value.trim(),
-        total: parseFloat($('r-total').value) || items.reduce((a, i) => a + i.totalPrice, 0),
-        items
-      }
-    });
-    toast('Bon salvat ✓');
-    resetScan();
-  } catch (e) {
-    toast(e.message, 5000);
-  } finally {
-    btn.disabled = false; btn.textContent = 'Salvează';
-  }
-}
-
-function resetScan() {
-  current = null;
-  $('scan-review').classList.add('hidden');
-  $('scan-loading').classList.add('hidden');
-  $('scan-start').classList.remove('hidden');
-  loadHome();
-}
-
-async function loadHome() {
-  try {
-    const d = await api('stats');
-    $('home-total').textContent = fmt(d.total);
-    let txt = d.count + (d.count === 1 ? ' bon' : ' bonuri');
-    if (d.totalBudget) {
-      const pct = d.total / d.totalBudget * 100;
-      txt += ` · ${Math.round(pct)}% din bugetul de ${fmt(d.totalBudget)}`;
-      $('home-budget').innerHTML = `<div class="budget-track"><span style="width:${Math.min(100, pct)}%;background:${pct > 100 ? '#dc2626' : pct > 85 ? '#d97706' : ''}"></span></div>`;
-    } else $('home-budget').innerHTML = '';
-    $('home-count').textContent = txt;
-  } catch (e) { $('home-total').textContent = '—'; }
-}
-
-/* ===================== STATISTICI ===================== */
-async function loadStats(month) {
-  try {
-    const d = await api('stats', month ? { month } : {});
-    const months = d.months.length ? d.months : [d.month];
-    if (!months.includes(d.month)) months.unshift(d.month);
-    $('s-month').innerHTML = months.map(m => `<option value="${m}"${m === d.month ? ' selected' : ''}>${monthLabel(m)}</option>`).join('');
-    $('s-total').textContent = fmt(d.total);
-    $('s-count').textContent = d.count + (d.count === 1 ? ' bon' : ' bonuri');
-    $('s-count').textContent += d.totalBudget ? ` · buget ${fmt(d.totalBudget)}` : '';
-    $('s-cat').innerHTML = budgetBars(d.byCategory);
-    $('s-store').innerHTML = bars(d.byStore.slice(0, 10));
-    $('s-rec').innerHTML = d.receipts.length ? d.receipts.map(r => `
-      <div class="rec">
-        <div><div>${esc(r.store || '—')}</div><div class="muted">${esc(r.date)}${r.photo ? ` · <a href="${esc(r.photo)}" target="_blank" rel="noopener">poză</a>` : ''}</div></div>
-        <div style="display:flex;align-items:center;gap:6px"><b>${fmt(r.total)}</b>
-          <button class="danger" onclick="delReceipt('${esc(r.id)}')">✕</button></div>
-      </div>`).join('') : '<p class="muted">Niciun bon în luna aceasta.</p>';
-  } catch (e) { toast(e.message, 5000); }
-}
-
-function bars(list) {
-  if (!list.length) return '<p class="muted">Nimic încă.</p>';
-  const max = Math.max(...list.map(x => Math.abs(x.value))) || 1;
-  return list.map(x => `
-    <div class="bar"><span class="name">${esc(x.name)}</span>
-      <span class="track"><span class="fill" style="width:${Math.max(2, Math.abs(x.value) / max * 100)}%"></span></span>
-      <span class="val">${fmt(x.value)}</span></div>`).join('');
-}
-
-/** Bare pe categorii: dacă există buget, bara arată cât din buget e consumat (roșu peste 100%). */
-function budgetBars(list) {
-  if (!list.length) return '<p class="muted">Nimic încă.</p>';
-  const max = Math.max(...list.map(x => Math.abs(x.value))) || 1;
-  return list.map(x => {
-    if (x.budget > 0) {
-      const pct = x.value / x.budget * 100;
-      const cls = pct > 100 ? 'over' : pct > 85 ? 'near' : '';
-      return `<div class="bar"><span class="name">${esc(x.name)}</span>
-        <span class="track"><span class="fill ${cls}" style="width:${Math.min(100, Math.max(2, pct))}%"></span></span>
-        <span class="val">${fmt(x.value)}<small>din ${Math.round(x.budget)}</small></span></div>`;
-    }
-    return `<div class="bar"><span class="name">${esc(x.name)}</span>
-      <span class="track"><span class="fill" style="width:${Math.max(2, Math.abs(x.value) / max * 100)}%"></span></span>
-      <span class="val">${fmt(x.value)}</span></div>`;
-  }).join('');
-}
-
-function monthLabel(m) {
-  const [y, mo] = m.split('-').map(Number);
-  const s = new Date(y, mo - 1, 1).toLocaleDateString('ro-RO', { month: 'long', year: 'numeric' });
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}
-
-async function delReceipt(id) {
-  if (!confirm('Ștergi bonul din tabel? (poza rămâne în Drive)')) return;
-  try { await api('delete', { id }); toast('Bon șters'); loadStats($('s-month').value); }
-  catch (e) { toast(e.message, 5000); }
-}
-
-/* ===================== DIVERSE ===================== */
-function toast(msg, ms = 2500) {
-  const t = document.createElement('div');
-  t.className = 'toast'; t.textContent = msg;
-  document.body.appendChild(t);
-  setTimeout(() => t.remove(), ms);
-}
-
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-
-/* Configurare automată din codul QR: …/#cfg=<base64url({u,t})> */
-async function boot() {
-  const m = location.hash.match(/cfg=([A-Za-z0-9_-]+)/);
-  if (m) {
-    history.replaceState(null, '', location.pathname); // scoatem tokenul din bara de adresă
-    try {
-      const b64 = m[1].replace(/-/g, '+').replace(/_/g, '/');
-      const cfg = JSON.parse(decodeURIComponent(escape(atob(b64))));
-      if (cfg.u && cfg.t) {
-        lsSet(LS.url, cfg.u); lsSet(LS.token, cfg.t);
-        const d = await api('ping');
-        CATS = d.categories; lsSet(LS.cats, JSON.stringify(CATS));
-        show('scan');
-        toast('Conectat ✓ Acum instalează aplicația pe ecran.', 4000);
-        return;
-      }
-    } catch (e) {
-      toast('Codul QR nu a funcționat: ' + e.message, 5000);
-    }
-  }
-  if (lsGet(LS.url) && lsGet(LS.token)) {
-    show('scan');
-    api('ping').then(d => { CATS = d.categories; lsSet(LS.cats, JSON.stringify(CATS)); }).catch(() => {});
-  } else showSetup();
-}
-boot();
-</script>
+<script src="config.js"></script>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script src="app.js"></script>
 </body>
 </html>
