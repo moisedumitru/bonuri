@@ -353,6 +353,9 @@ async function onGoogleClick() {
   } finally { b.disabled = false; }
 }
 
+/** Chei Google: formatul clasic „AIza…” sau formatul nou „AQ.…”. */
+function looksLikeKey(k) { return /^[A-Za-z0-9._-]{30,}$/.test(k); }
+
 async function testKey(key, model) {
   const r = await fetch(GEMINI + encodeURIComponent(model) + ':generateContent', {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
@@ -366,7 +369,7 @@ async function testKey(key, model) {
 async function onKeySave() {
   const key = $('key').value.trim();
   const b = $('btn-key'); $('m2').innerHTML = '';
-  if (!/^AIza[\w-]{20,}$/.test(key)) { $('m2').innerHTML = '<div class="alert err">Cheia trebuie să înceapă cu „AIza…”. Copiaz-o din nou.</div>'; return; }
+  if (!looksLikeKey(key)) { $('m2').innerHTML = '<div class="alert err">Cheia nu pare completă. Copiaz-o din nou (fără spații).</div>'; return; }
   b.disabled = true;
   try {
     const model = S.get('model') || CFG.DEFAULT_MODEL;
@@ -392,7 +395,7 @@ async function onKeySave() {
 
 async function changeKey() {
   const key = $('key2').value.trim();
-  if (!/^AIza[\w-]{20,}$/.test(key)) return toast('Cheia trebuie să înceapă cu „AIza…”.');
+  if (!looksLikeKey(key)) return toast('Cheia nu pare completă. Copiaz-o din nou.');
   const model = S.get('model') || CFG.DEFAULT_MODEL;
   await testKey(key, model);
   await driveSetProps(S.get('ssId'), { [APP_MARK]: '1', gk: key, model, folderId: S.get('folderId'), photosId: S.get('photosId') });

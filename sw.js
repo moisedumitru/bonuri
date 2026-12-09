@@ -1,6 +1,6 @@
 // Service worker: păstrează interfața în cache ca aplicația să pornească instant.
 // Cererile către Google (logare, Drive, Sheets, Gemini) nu sunt atinse.
-const CACHE = 'bonuri-v3.1';
+const CACHE = 'bonuri-v3.2';
 const SHELL = ['./', 'index.html', 'app.js', 'config.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'privacy.html'];
 
 self.addEventListener('install', e => {
