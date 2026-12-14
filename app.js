@@ -441,12 +441,68 @@ async function pick(camera) {
     try { await requestToken(); toast('Conectat ✓ Apasă din nou pentru poză.'); } catch (e) { toast(e.message, 5000); }
     return;
   }
+  if (camera && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    try { await openCamera(); return; }
+    catch (e) { /* fără acces la cameră în pagină → folosim aplicația Cameră */ }
+  }
   $(camera ? 'file-cam' : 'file-gal').click();
 }
+
+/* ---------- Camera direct în aplicație (nu mai deschide aplicația Cameră a telefonului,
+   care pe unele telefoane Samsung face ecranul principal să se reîncarce) ---------- */
+let camStream = null;
+
+async function openCamera() {
+  camStream = await navigator.mediaDevices.getUserMedia({
+    audio: false,
+    video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } }
+  });
+  const v = $('cam-video');
+  v.srcObject = camStream;
+  $('cam').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  await v.play().catch(() => {});
+  // lanterna, dacă telefonul o suportă
+  const track = camStream.getVideoTracks()[0];
+  const caps = track.getCapabilities ? track.getCapabilities() : {};
+  $('cam-torch').classList.toggle('hidden', !caps.torch);
+}
+
+function closeCamera() {
+  if (camStream) camStream.getTracks().forEach(t => t.stop()); // eliberează imediat camera și memoria
+  camStream = null;
+  $('cam-video').srcObject = null;
+  $('cam').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+let torchOn = false;
+async function toggleTorch() {
+  if (!camStream) return;
+  torchOn = !torchOn;
+  try { await camStream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: torchOn }] }); } catch (e) {}
+  $('cam-torch').classList.toggle('on', torchOn);
+}
+
+function snap() {
+  const v = $('cam-video');
+  if (!v.videoWidth) return;
+  const c = document.createElement('canvas');
+  c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext('2d').drawImage(v, 0, 0);
+  closeCamera();
+  c.toBlob(blob => processImage(blob), 'image/jpeg', 0.92);
+}
+
+function camGallery() { closeCamera(); $('file-gal').click(); }
 
 async function onFile(input) {
   const file = input.files && input.files[0];
   input.value = '';
+  if (file) processImage(file);
+}
+
+async function processImage(file) {
   if (!file) return;
   $('scan-start').classList.add('hidden');
   $('scan-loading').classList.remove('hidden');

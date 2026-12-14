@@ -88,6 +88,16 @@
   .linkrow{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
   .linkrow:first-of-type{border-top:0}
   .linkrow span:last-child{color:var(--muted)}
+  #cam{position:fixed;inset:0;background:#000;z-index:50}
+  #cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .cam-guide{position:absolute;left:8%;right:8%;top:8%;bottom:20%;border:2px dashed rgba(255,255,255,.7);border-radius:14px;pointer-events:none}
+  .cam-hint{position:absolute;left:0;right:0;top:calc(8% - 34px + env(safe-area-inset-top));text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 3px #000}
+  .cam-bar{position:absolute;left:0;right:0;bottom:0;padding:18px 20px calc(22px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+  .cam-side{background:rgba(255,255,255,.15);color:#fff;min-width:92px}
+  .cam-shutter{width:76px;height:76px;border-radius:50%;background:#fff;border:6px solid rgba(255,255,255,.45);background-clip:padding-box;padding:0}
+  .cam-shutter:active{transform:scale(.94)}
+  .cam-torch{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;padding:0;background:rgba(0,0,0,.45);color:#fff;display:flex;align-items:center;justify-content:center}
+  .cam-torch.on{background:#facc15;color:#000}
 </style>
 </head>
 <body>
@@ -132,7 +142,7 @@
             <li>Revino aici și lipește-o.</li>
           </ol>
           <a class="btn wide" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Obține cheia Gemini ↗</a>
-          <input id="key" type="text" placeholder="Lipește cheia aici (începe cu AIza…)" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:10px">
+          <input id="key" type="text" placeholder="Lipește cheia aici" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:10px">
           <button class="primary wide" id="btn-key" onclick="onKeySave()">Continuă</button>
           <div id="m2"></div>
         </div>
@@ -246,6 +256,21 @@
   </section>
 </main>
 
+<!-- Camera în aplicație -->
+<div id="cam" class="hidden">
+  <video id="cam-video" playsinline muted autoplay></video>
+  <div class="cam-guide"></div>
+  <div class="cam-hint">Încadrează tot bonul în chenar</div>
+  <div class="cam-bar">
+    <button class="cam-side" onclick="closeCamera()">Renunță</button>
+    <button class="cam-shutter" onclick="snap()" aria-label="Fă poza"></button>
+    <button class="cam-side" onclick="camGallery()">Galerie</button>
+  </div>
+  <button id="cam-torch" class="cam-torch hidden" onclick="toggleTorch()" aria-label="Lanternă">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2h8l-2 6h-4z"/><path d="M10 8v12a2 2 0 0 0 4 0V8"/></svg>
+  </button>
+</div>
+
 <nav id="nav" class="hidden">
   <button data-v="scan" class="on" onclick="show('scan')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>Scanează</button>
@@ -255,8 +280,8 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Setări</button>
 </nav>
 
-<script src="config.js"></script>
+<script src="config.js?v=3.3"></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
-<script src="app.js"></script>
+<script src="app.js?v=3.3"></script>
 </body>
 </html>
