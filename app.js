@@ -698,15 +698,34 @@ async function saveReceipt() {
     }
 
     const ss = S.get('ssId');
-    const append = (range, values) => gfetch(`${SHEETS}/${ss}/values/${encodeURIComponent(range)}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`, jsonOpts('POST', { values }));
+    const append = (range, values) => gfetch(`${SHEETS}/${ss}/values/${encodeURIComponent(range)}:append?valueInputOption=USER_ENTERED&insertDataOption=OVERWRITE`, jsonOpts('POST', { values }));
     // texte care încep cu = + - @ le prefixăm cu ' ca să nu devină formule
     const safe = v => typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v;
-    await append('Bonuri!A:I', [[id, date, safe(store), safe($('r-cui').value.trim()), total, items.length, photoUrl, added, '']]);
-    await append('Produse!A:H', items.map(i => [id, date, safe(store), safe(i.name), i.quantity, i.unitPrice, i.totalPrice, i.category]));
+    const r1 = await append('Bonuri!A:I', [[id, date, safe(store), safe($('r-cui').value.trim()), total, items.length, photoUrl, added, '']]);
+    const r2 = await append('Produse!A:H', items.map(i => [id, date, safe(store), safe(i.name), i.quantity, i.unitPrice, i.totalPrice, i.category]));
+    // coloana Data trebuie să fie formatată ca dată (altfel apare ca număr, ex. 46361)
+    try { await formatDates([r1, r2]); } catch (e) { /* doar cosmetic */ }
     toast('Bon salvat ✓');
     resetScan();
   });
   btn.disabled = false; btn.textContent = 'Salvează';
+}
+
+/** Aplică formatul de dată pe coloana B a rândurilor tocmai adăugate. */
+async function formatDates(results) {
+  const ids = await loadSheetIds();
+  const requests = [];
+  results.forEach(r => {
+    const rng = r && r.updates && r.updates.updatedRange;           // ex. "Produse!A12:H14"
+    const m = rng && rng.match(/^'?([^'!]+)'?!A(\d+):[A-Z]+(\d+)$/);
+    if (!m || ids[m[1]] == null) return;
+    const sheetId = ids[m[1]], r0 = +m[2] - 1, r1 = +m[3];
+    requests.push({ repeatCell: { range: { sheetId, startRowIndex: r0, endRowIndex: r1, startColumnIndex: 1, endColumnIndex: 2 },
+      cell: { userEnteredFormat: { numberFormat: { type: 'DATE', pattern: 'dd.mm.yyyy' } } }, fields: 'userEnteredFormat.numberFormat' } });
+    if (m[1] === 'Bonuri') requests.push({ repeatCell: { range: { sheetId, startRowIndex: r0, endRowIndex: r1, startColumnIndex: 7, endColumnIndex: 8 },
+      cell: { userEnteredFormat: { numberFormat: { type: 'DATE_TIME', pattern: 'dd.mm.yyyy hh:mm' } } }, fields: 'userEnteredFormat.numberFormat' } });
+  });
+  if (requests.length) await gfetch(`${SHEETS}/${S.get('ssId')}:batchUpdate`, jsonOpts('POST', { requests }));
 }
 
 function resetScan() {
